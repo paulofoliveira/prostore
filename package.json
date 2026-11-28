@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "seed": "tsx db/seed.ts",
     "postinstall": "prisma contract emit"
   },
   "dependencies": {
@@ -35,6 +36,7 @@
     "eslint-config-next": "16.4.3",
     "prisma": "^8.0.0-rc.36",
     "tailwindcss": "^4",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }
