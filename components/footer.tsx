@@ -1,8 +1,14 @@
 import { APP_NAME } from "@/lib/constants";
 
-const Footer = () => {
+async function getCurrentYear() {
+    'use cache';
 
-    const currentYear = new Date().getFullYear();
+    return new Date().getFullYear();
+}
+
+const Footer = async () => {
+
+    const currentYear = await getCurrentYear();
 
     return (
         <footer className="border-t">
