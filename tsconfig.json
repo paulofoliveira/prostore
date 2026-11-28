@@ -21,7 +21,10 @@
     "paths": {
       "@/*": ["./*"],
       "@assets/*": ["./app/assets/*"]
-    }
+    },
+    "types": [
+      "node"
+    ]
   },
   "include": [
     "next-env.d.ts",
