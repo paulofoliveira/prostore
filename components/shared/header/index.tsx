@@ -1,10 +1,9 @@
-import { ShoppingCart, UserIcon } from "lucide-react";
 import Image from 'next/image';
 import Link from 'next/link';
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "cn";
+
 import { APP_NAME } from "@/lib/constants";
-import ModeToggle from "./mode-toggle";
+import Menu from './menu';
+
 
 const Header = () => {
     return <header className="w-full border-b">
@@ -16,13 +15,7 @@ const Header = () => {
                 </Link>
             </div>
             <div className="space-x-2">
-                <ModeToggle />
-                <Link href='/cart' className={cn(buttonVariants({ variant: 'ghost' }))}>
-                    <ShoppingCart /> Cart
-                </Link>
-                <Link href='/sign-in' className={cn(buttonVariants())}>
-                    <UserIcon /> Sign In
-                </Link>
+                <Menu />
             </div>
         </div>
     </header>
