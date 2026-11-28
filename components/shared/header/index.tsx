@@ -18,7 +18,7 @@ const Header = () => {
                 <Link href='/cart' className={cn(buttonVariants({ variant: 'ghost' }))}>
                     <ShoppingCart /> Cart
                 </Link>
-                <Link href='/sign-in' className={cn(buttonVariants({ variant: 'ghost' }))}>
+                <Link href='/sign-in' className={cn(buttonVariants())}>
                     <UserIcon /> Sign In
                 </Link>
             </div>
