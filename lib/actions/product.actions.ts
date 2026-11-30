@@ -17,3 +17,16 @@ export async function getLatestProducts(): Promise<Product[]> {
         rating: product.rating.toString(),
     }));
 }
+
+export async function getProductBySlug(slug: string): Promise<Product | null> {
+    const product = await db.orm.public.Product.where({ slug }).first();
+
+    if (!product) return null;
+
+    return {
+        ...product,
+        images: product.images?.filter((image): image is string => image !== null) ?? [],
+        price: product.price.toString(),
+        rating: product.rating.toString(),
+    };
+}
