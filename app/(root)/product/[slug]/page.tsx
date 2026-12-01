@@ -1,5 +1,5 @@
-import ProductImages from "@/components/shared/header/product/product-images";
-import ProductPrice from "@/components/shared/header/product/product-price";
+import ProductImages from "@/components/shared/product/product-images";
+import ProductPrice from "@/components/shared/product/product-price";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
