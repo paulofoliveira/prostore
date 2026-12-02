@@ -1,8 +1,10 @@
 'use server';
 
 import { isRedirectError } from "next/dist/client/components/redirect-error";
-import { signInFormSchema } from "../validators";
+import { signInFormSchema, signUpFormSchema } from "../validators";
 import { signIn, signOut } from "@/auth";
+import { db } from "@/src/prisma/db";
+import { hash } from "bcrypt-ts";
 
 
 // Sign in the user with credentials:
@@ -38,4 +40,59 @@ export async function signInUserWithCredentials(prevState: unknown, formData: Fo
 
 export async function signOutUser() {
     await signOut();
+}
+
+// Sign up user:
+
+export async function signUpUser(prevState: unknown, formData: FormData) {
+
+    try {
+
+        const user = signUpFormSchema.parse({
+            name: formData.get("name"),
+            email: formData.get("email"),
+            password: formData.get("password"),
+            confirmPassword: formData.get("confirmPassword")
+        });
+
+        const existingUser = await db.orm.public.User.where({ email: user.email }).first();
+
+        if (existingUser) {
+            return {
+                success: false,
+                message: "An User with this email already exists"
+            };
+        }
+
+        const hashedPassword = await hash(user.password, 10);
+
+        await db.orm.public.User.create({
+            name: user.name,
+            email: user.email,
+            password: hashedPassword,
+            address: {},
+        });
+
+        await signIn('credentials', {
+            email: user.email,
+            password: user.password
+        });
+
+        return {
+            success: true,
+            message: "User registered successfully"
+        };
+
+    } catch (error) {
+
+        if (isRedirectError(error)) {
+            throw error;
+        }
+
+        return {
+            success: false,
+            message: "User was not registered"
+        };
+    }
+
 }
