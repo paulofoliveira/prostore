@@ -5,6 +5,7 @@ import { signInFormSchema, signUpFormSchema } from "../validators";
 import { signIn, signOut } from "@/auth";
 import { db } from "@/src/prisma/db";
 import { hash } from "bcrypt-ts";
+import { formatError } from "../utils";
 
 
 // Sign in the user with credentials:
@@ -60,7 +61,7 @@ export async function signUpUser(prevState: unknown, formData: FormData) {
         if (existingUser) {
             return {
                 success: false,
-                message: "An User with this email already exists"
+                message: "Email already exists"
             };
         }
 
@@ -91,7 +92,7 @@ export async function signUpUser(prevState: unknown, formData: FormData) {
 
         return {
             success: false,
-            message: "User was not registered"
+            message: formatError(error)
         };
     }
 
