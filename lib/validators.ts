@@ -15,3 +15,22 @@ export const insertProductSchema = z.object({
     banner: z.string().nullable(),
     price: currencyZodString,
 });
+
+// Schema for signing users in:
+
+export const signInFormSchema = z.object({
+    email: z.email("Invalid email address"),
+    password: z.string().min(6, "Password must be at least 6 characters")
+});
+
+// Schema for signing up a user:
+
+export const signUpFormSchema = z.object({
+    name: z.string().min(3, "Name must be at least 3 characters"),
+    email: z.email("Invalid email address"),
+    password: z.string().min(6, "Password must be at least 6 characters"),
+    confirmPassword: z.string().min(6, "Confirm Password must be at least 6 characters")
+}).refine(data => data.password === data.confirmPassword, {
+    message: "Passwords don't match",
+    path: ['confirmPassword']
+});

@@ -1,9 +1,10 @@
 import Link from "next/link";
 import ModeToggle from "./mode-toggle";
-import { EllipsisVertical, ShoppingCart, UserIcon } from "lucide-react";
+import { EllipsisVertical, ShoppingCart } from "lucide-react";
 import { cn } from "cn";
 import { buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import UserButton from "./user-button";
 
 const Menu = () => {
     return (
@@ -13,9 +14,7 @@ const Menu = () => {
                 <Link href='/cart' className={cn(buttonVariants({ variant: 'ghost' }))}>
                     <ShoppingCart /> Cart
                 </Link>
-                <Link href='/sign-in' className={cn(buttonVariants())}>
-                    <UserIcon /> Sign In
-                </Link>
+                <UserButton />
             </nav>
             <nav className="md:hidden">
                 <Sheet>
@@ -28,9 +27,7 @@ const Menu = () => {
                         <Link href='/cart' className={cn(buttonVariants({ variant: 'ghost' }))}>
                             <ShoppingCart /> Cart
                         </Link>
-                        <Link href='/sign-in' className={cn(buttonVariants())}>
-                            <UserIcon /> Sign In
-                        </Link>
+                        <UserButton />
                         <SheetDescription></SheetDescription>
                     </SheetContent>
                 </Sheet>
