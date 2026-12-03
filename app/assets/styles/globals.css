@@ -47,7 +47,7 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@utility min-h-/[300/] {
+@utility min-h-300 {
   min-height: 300px;
 }
 
