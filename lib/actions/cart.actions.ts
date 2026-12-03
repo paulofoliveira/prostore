@@ -47,6 +47,7 @@ export async function addItemToCart(data: CartItem) {
         const userId = session?.user?.id;
 
         const cart = await getMyCart(userId, sessionCartId);
+        const isNewCart = !cart;
 
         const item = cartItemSchema.parse(data);
 
@@ -59,8 +60,6 @@ export async function addItemToCart(data: CartItem) {
         if (product.stock < item.quantity) {
             throw new Error("Not enough items in stock");
         }
-
-        // Create a new cart if not exist:
 
         if (!cart) {
 
@@ -103,11 +102,9 @@ export async function addItemToCart(data: CartItem) {
 
         revalidatePath(`/product/${product.slug}`);
 
-
-
         return {
             success: true,
-            message: 'Item added to cart'
+            message: isNewCart ? 'Item added to cart' : 'Cart updated'
         };
 
     } catch (error) {
