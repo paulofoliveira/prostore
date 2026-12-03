@@ -1,8 +1,11 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { compare } from "bcrypt-ts";
+import { NextResponse } from "next/server";
 
 import { db } from "@/src/prisma/db";
+
+const CART_SESSION_COOKIE = "sessionCartId";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   pages: {
@@ -41,6 +44,23 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     }),
   ],
   callbacks: {
+    authorized({ request }) {
+      if (request.cookies.has(CART_SESSION_COOKIE)) {
+        return true;
+      }
+
+      const response = NextResponse.next();
+
+      response.cookies.set(CART_SESSION_COOKIE, crypto.randomUUID(), {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+        path: "/",
+        maxAge: 60 * 60 * 24 * 30,
+      });
+
+      return response;
+    },
     jwt({ token, user }) {
       if (user) {
         token.id = user.id;
