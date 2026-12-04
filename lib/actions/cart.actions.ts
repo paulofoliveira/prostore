@@ -3,7 +3,7 @@
 import { auth } from "@/auth";
 import { cookies } from "next/headers";
 import { db } from "@/src/prisma/db";
-import { CartItem } from "@/types";
+import { Cart, CartItem } from "@/types";
 import { formatError, round2 } from "../utils";
 import { cartItemSchema, insertCartSchema } from "../validators";
 import { revalidatePath } from "next/cache";
@@ -25,12 +25,36 @@ const calculatePrice = (items: CartItem[]) => {
     };
 };
 
-async function getMyCart(userId: string | undefined, sessionCartId: string) {
+export async function getMyCart(): Promise<(Cart & { id: string }) | undefined> {
 
-    return db.orm.public.Cart.where({
+    const sessionCartId = (await cookies()).get("sessionCartId")?.value;
+
+    if (!sessionCartId) {
+        throw new Error("Cart session not found");
+    }
+
+    const session = await auth();
+    const userId = session?.user?.id;
+
+    const cart = await db.orm.public.Cart.where({
         sessionCartId,
         ...(userId ? { userId } : {}),
     }).first();
+
+    if (!cart) {
+        return undefined;
+    }
+
+    return {
+        id: cart.id,
+        userId: cart.userId,
+        sessionCartId: cart.sessionCartId,
+        items: cartItemSchema.array().parse(cart.items ?? []),
+        itemsPrice: cart.itemsPrice.toString(),
+        totalPrice: cart.totalPrice.toString(),
+        shippingPrice: cart.shippingPrice.toString(),
+        taxPrice: cart.taxPrice.toString(),
+    };
 }
 
 export async function addItemToCart(data: CartItem) {
@@ -46,7 +70,7 @@ export async function addItemToCart(data: CartItem) {
         const session = await auth();
         const userId = session?.user?.id;
 
-        const cart = await getMyCart(userId, sessionCartId);
+        const cart = await getMyCart();
         const isNewCart = !cart;
 
         const item = cartItemSchema.parse(data);
@@ -113,6 +137,58 @@ export async function addItemToCart(data: CartItem) {
             message: formatError(error)
         };
     }
+}
 
+export async function removeItemFromCart(productId: string) {
 
+    try {
+
+        const cart = await getMyCart();
+
+        if (!cart) {
+            throw new Error("Cart not found");
+        }
+
+        const product = await db.orm.public.Product.where({ id: productId }).first();
+
+        if (!product) {
+            throw new Error("Product not found");
+        }
+
+        const currentItems = cartItemSchema.array().parse(cart.items);
+        const existingItem = currentItems.find(
+            (cartItem) => cartItem.productId === productId
+        );
+
+        if (!existingItem) {
+            throw new Error("Item not found in cart");
+        }
+
+        const updatedItems = existingItem.quantity <= 1
+            ? currentItems.filter((cartItem) => cartItem.productId !== productId)
+            : currentItems.map((cartItem) =>
+                cartItem.productId === productId
+                    ? { ...cartItem, quantity: cartItem.quantity - 1 }
+                    : cartItem
+            );
+        const updatedCart = insertCartSchema.parse({
+            userId: cart.userId,
+            items: updatedItems,
+            sessionCartId: cart.sessionCartId,
+            ...calculatePrice(updatedItems)
+        });
+
+        await db.orm.public.Cart.where({ id: cart.id }).update(updatedCart);
+        revalidatePath(`/product/${product.slug}`);
+
+        return {
+            success: true,
+            message: "Item removed from cart"
+        };
+    } catch (error) {
+        return {
+            success: false,
+            message: formatError(error)
+        };
+    }
 }
