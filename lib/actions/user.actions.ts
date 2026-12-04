@@ -1,12 +1,13 @@
 'use server';
 
 import { isRedirectError } from "next/dist/client/components/redirect-error";
-import { shippingAddressSchema, signInFormSchema, signUpFormSchema } from "../validators";
+import { paymentMethodSchema, shippingAddressSchema, signInFormSchema, signUpFormSchema } from "../validators";
 import { auth, signIn, signOut } from "@/auth";
 import { db } from "@/src/prisma/db";
 import { hash } from "bcrypt-ts";
 import { formatError } from "../utils";
 import { ShippingAddress } from "@/types";
+import { z } from "zod";
 
 export async function getUserById(userId: string) {
     const user = await db.orm.public.User.where({ id: userId }).first();
@@ -131,5 +132,34 @@ export async function signUpUser(prevState: unknown, formData: FormData) {
             message: formatError(error)
         };
     }
+}
 
+// Update user's payment method
+
+export async function updateUserPaymentMethod(data: z.infer<typeof paymentMethodSchema>) {
+    try {
+        const paymentMethod = paymentMethodSchema.parse(data);
+        const session = await auth();
+        const userId = session?.user?.id;
+
+        if (!userId) {
+            throw new Error("User not found");
+        }
+
+        const user = await getUserById(userId);
+
+        await db.orm.public.User.where({ id: user.id }).update({
+            paymentMethod: paymentMethod.type,
+        });
+
+        return {
+            success: true,
+            message: "Payment method updated successfully"
+        };
+    } catch (error) {
+        return {
+            success: false,
+            message: formatError(error)
+        };
+    }
 }
