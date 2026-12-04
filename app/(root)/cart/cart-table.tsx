@@ -76,7 +76,7 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
                                                 {isPending ? (<Loader className="w-4 h-4 animate-spin" />) : (<Plus className="w-4 h-4" />)}
                                             </Button>
                                         </TableCell>
-                                        <TableCell className="text-right">${item.price}</TableCell>
+                                        <TableCell className="text-right">{formatCurrency(item.price)}</TableCell>
                                     </TableRow>
                                 ))}
                             </TableBody>
