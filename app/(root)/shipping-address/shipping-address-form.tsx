@@ -12,8 +12,10 @@ import { shippingAddressSchema } from "@/lib/validators";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import { useTransition } from "react";
 import { shippingAddressDefaultValues } from "@/lib/constants";
+import { useRouter } from "next/navigation";
 
 const ShippingAddressForm = ({ address }: { address?: ShippingAddress }) => {
+    const router = useRouter();
     const { add } = useToastManager();
     const [isPending, startTransition] = useTransition();
     const form = useForm<ShippingAddress>({
@@ -29,6 +31,9 @@ const ShippingAddressForm = ({ address }: { address?: ShippingAddress }) => {
                 description: response.message,
                 type: response.success ? "success" : "error",
             });
+
+            if (response.success)
+                router.push('/payment-method');
         });
     };
 
