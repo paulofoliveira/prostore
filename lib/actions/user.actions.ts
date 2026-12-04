@@ -1,12 +1,48 @@
 'use server';
 
 import { isRedirectError } from "next/dist/client/components/redirect-error";
-import { signInFormSchema, signUpFormSchema } from "../validators";
-import { signIn, signOut } from "@/auth";
+import { shippingAddressSchema, signInFormSchema, signUpFormSchema } from "../validators";
+import { auth, signIn, signOut } from "@/auth";
 import { db } from "@/src/prisma/db";
 import { hash } from "bcrypt-ts";
 import { formatError } from "../utils";
+import { ShippingAddress } from "@/types";
 
+export async function getUserById(userId: string) {
+    const user = await db.orm.public.User.where({ id: userId }).first();
+
+    if (!user) {
+        throw new Error("User not found");
+    }
+
+    return user;
+}
+
+export async function updateUserAddress(data: ShippingAddress) {
+    try {
+        const address = shippingAddressSchema.parse(data);
+        const session = await auth();
+        const userId = session?.user?.id;
+
+        if (!userId) {
+            throw new Error("User not found");
+        }
+
+        const user = await getUserById(userId);
+
+        await db.orm.public.User.where({ id: user.id }).update({ address });
+
+        return {
+            success: true,
+            message: "User address updated successfully"
+        };
+    } catch (error) {
+        return {
+            success: false,
+            message: formatError(error)
+        };
+    }
+}
 
 // Sign in the user with credentials:
 

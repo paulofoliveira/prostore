@@ -1,6 +1,7 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { compare } from "bcrypt-ts";
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 import { db } from "@/src/prisma/db";
@@ -44,7 +45,30 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     }),
   ],
   callbacks: {
-    authorized({ request }) {
+    authorized({ request, auth }) {
+
+      // Array of regex patterns of paths we want to protect:
+
+      const protectedPaths = [
+        /\/shipping-address/,
+        /\/payment-method/,
+        /\/place-order/,
+        /\/profile/,
+        /\/user\/(.*)/,
+        /\/order\/(.*)/,
+        /\/admin/,
+      ];
+
+      // Get pathname fromt he request url object:
+
+      const { pathname } = request.nextUrl;
+
+      // Check if user is not authenticated and accessing a protected path:
+
+      if (protectedPaths.some((p) => p.test(pathname)) && !auth?.user) {
+        return false;
+      }
+
       if (request.cookies.has(CART_SESSION_COOKIE)) {
         return true;
       }
@@ -61,10 +85,21 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
       return response;
     },
-    jwt({ token, user }) {
+    async jwt({ token, user, trigger }) {
       if (user) {
         token.id = user.id;
         token.role = user.role;
+      }
+
+      if ((trigger === "signIn" || trigger === "signUp") && user?.id) {
+        const sessionCartId = (await cookies()).get(CART_SESSION_COOKIE)?.value;
+
+        if (sessionCartId) {
+          await db.orm.public.Cart.where({
+            sessionCartId,
+            userId: null,
+          }).update({ userId: user.id });
+        }
       }
 
       return token;
