@@ -7,6 +7,15 @@ import { db } from "@/src/prisma/db";
 import { hash } from "bcrypt-ts";
 import { formatError } from "../utils";
 
+export async function getUserById(userId: string) {
+    const user = await db.orm.public.User.where({ id: userId }).first();
+
+    if (!user) {
+        throw new Error("User not found");
+    }
+
+    return user;
+}
 
 // Sign in the user with credentials:
 
