@@ -13,8 +13,8 @@ export async function getLatestProducts(): Promise<Product[]> {
     return products.map((product) => ({
         ...product,
         images: product.images?.filter((image): image is string => image !== null) ?? [],
-        price: product.price.toString(),
-        rating: product.rating.toString(),
+        price: product.price,
+        rating: product.rating,
     }));
 }
 
@@ -26,7 +26,7 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
     return {
         ...product,
         images: product.images?.filter((image): image is string => image !== null) ?? [],
-        price: product.price.toString(),
-        rating: product.rating.toString(),
+        price: product.price,
+        rating: product.rating,
     };
 }

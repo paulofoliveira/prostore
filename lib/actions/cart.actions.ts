@@ -50,10 +50,10 @@ export async function getMyCart(): Promise<(Cart & { id: string }) | undefined> 
         userId: cart.userId,
         sessionCartId: cart.sessionCartId,
         items: cartItemSchema.array().parse(cart.items ?? []),
-        itemsPrice: cart.itemsPrice.toString(),
-        totalPrice: cart.totalPrice.toString(),
-        shippingPrice: cart.shippingPrice.toString(),
-        taxPrice: cart.taxPrice.toString(),
+        itemsPrice: cart.itemsPrice,
+        totalPrice: cart.totalPrice,
+        shippingPrice: cart.shippingPrice,
+        taxPrice: cart.taxPrice,
     };
 }
 
