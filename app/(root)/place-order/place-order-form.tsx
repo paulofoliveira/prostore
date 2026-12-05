@@ -5,14 +5,14 @@ import { useToastManager } from "@/components/ui/toast";
 import { createOrder } from "@/lib/actions/order.actions";
 import { Check, Loader } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useTransition } from "react";
+import { type SubmitEvent, useTransition } from "react";
 
 const PlaceOrderForm = () => {
     const router = useRouter();
     const { add } = useToastManager();
     const [isPending, startTransition] = useTransition();
 
-    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
 
         startTransition(async () => {
