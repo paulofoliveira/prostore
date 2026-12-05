@@ -2,22 +2,17 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { formatCurrency, formatDateTime, formatId } from "@/lib/utils";
+import { formatDateTime, formatId } from "@/lib/utils";
 import { Order } from "@/types";
-import Link from "next/link";
-import Image from "next/image"
+
+import CartOrOrderItemsTable from "@/components/shared/cart-or-order-items-table";
+import CartOrOrderSummaryCard from "@/components/shared/cart-or-order-summary-card";
 
 const OrderDetailsTable = ({ order }: { order: Order }) => {
 
     const {
-        id,
         shippingAddress,
         orderItems,
-        itemsPrice,
-        shippingPrice,
-        taxPrice,
-        totalPrice,
         paymentMethod,
         isDelivered,
         isPaid,
@@ -63,55 +58,10 @@ const OrderDetailsTable = ({ order }: { order: Order }) => {
                 <Card>
                     <CardContent className="p-4 gap-4">
                         <h2 className="text-xl pb-4">Ordem Items</h2>
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>Item</TableHead>
-                                    <TableHead>Quantity</TableHead>
-                                    <TableHead>Price</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {orderItems.map((item) => (
-                                    <TableRow key={item.slug}>
-                                        <TableCell>
-                                            <Link href={`/product/{item.slug}`}
-                                                className='flex items-center'>
-                                                <Image src={item.image}
-                                                    alt={item.name}
-                                                    width={50}
-                                                    height={50} />
-                                                <span className='px-2'>{item.name}</span>
-                                            </Link>
-                                        </TableCell>
-                                        <TableCell><span className='px-2'>{item.quantity}</span></TableCell>
-                                        <TableCell className='text-right'>${item.price}</TableCell>
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
+                        <CartOrOrderItemsTable items={orderItems} />
                     </CardContent>
                 </Card>
-                <Card>
-                    <CardContent className='p-4 gap-4 space-y-4'>
-                        <div className='flex justify-between'>
-                            <div>Items</div>
-                            <div>{formatCurrency(itemsPrice)}</div>
-                        </div>
-                        <div className='flex justify-between'>
-                            <div>Tax</div>
-                            <div>{formatCurrency(taxPrice)}</div>
-                        </div>
-                        <div className='flex justify-between'>
-                            <div>Shipping</div>
-                            <div>{formatCurrency(shippingPrice)}</div>
-                        </div>
-                        <div className='flex justify-between'>
-                            <div>Total</div>
-                            <div>{formatCurrency(totalPrice)}</div>
-                        </div>
-                    </CardContent>
-                </Card>
+                <CartOrOrderSummaryCard data={order} />
             </div>
         </div>
     </>);
