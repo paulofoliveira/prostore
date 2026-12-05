@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'9c93b70f401414f6a8c916cae199603d7eeed216f822a6b391f3f6b06a1d2af6'>;
+  StorageHashBase<'0b00d0c2b3a3a36569b704552793ef34d6b928d00472aa59b449742bf2b149f3'>;
 export type ExecutionHash =
-  ExecutionHashBase<'0c436cf8a4d9cf24eda433880f8725ef22576498eef5a1bc19e4049f8fb60a47'>;
+  ExecutionHashBase<'c7916dda2e191bcd8f36da546364193b7e0c5e313a4b25150fc68e39949c501d'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -335,6 +335,7 @@ export namespace Models {
     readonly [RelationKeys]?: 'user';
   };
   export type public_Order = {
+    createdAt: FieldOutputTypes['public']['Order']['createdAt'];
     deliveredAt: FieldOutputTypes['public']['Order']['deliveredAt'];
     id: FieldOutputTypes['public']['Order']['id'];
     isDelivered: FieldOutputTypes['public']['Order']['isDelivered'];
@@ -638,6 +639,14 @@ type ContractBase = Omit<
             };
             readonly Order: {
               columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamp';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 6 };
+                  readonly many: false;
+                };
                 readonly deliveredAt: {
                   readonly dataType: 'pg/timestamp';
                   readonly codecId: 'pg/timestamp-date@1';
@@ -1333,6 +1342,14 @@ type ContractBase = Omit<
           };
           readonly Order: {
             readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly typeParams: { readonly precision: 6 };
+                };
+              };
               readonly deliveredAt: {
                 readonly nullable: true;
                 readonly type: {
@@ -1436,6 +1453,7 @@ type ContractBase = Omit<
               readonly table: 'Order';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
                 readonly deliveredAt: { readonly column: 'deliveredAt' };
                 readonly id: { readonly column: 'id' };
                 readonly isDelivered: { readonly column: 'isDelivered' };
@@ -1936,6 +1954,18 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'Cart';
             readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 6 };
+          };
+          readonly ref: {
+            readonly entry: 'Order';
+            readonly field: 'createdAt';
             readonly namespace: 'public';
           };
         },

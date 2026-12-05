@@ -8,6 +8,25 @@ import { getUserById } from "./user.actions";
 import { insertOrderItemSchema, insertOrderSchema } from "../validators";
 import { db } from "@/src/prisma/db";
 
+// Get order by id:
+
+export async function getOrderById(orderId: string) {
+    const order = await db.orm.public.Order
+        .where({ id: orderId })
+        .include("orderItems")
+        .include("user", (user) => user.select("name", "email"))
+        .first();
+
+    if (!order) {
+        return null;
+    }
+
+    return {
+        ...order,
+        user: order.user!,
+    };
+}
+
 // Create order and create the order items:
 
 export async function createOrder() {

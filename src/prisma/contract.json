@@ -347,6 +347,16 @@
           },
           "Order": {
             "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamp-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
               "deliveredAt": {
                 "nullable": true,
                 "type": {
@@ -496,6 +506,9 @@
             },
             "storage": {
               "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
                 "deliveredAt": {
                   "column": "deliveredAt"
                 },
@@ -1398,6 +1411,18 @@
             },
             "Order": {
               "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamp-date@1",
+                  "dataType": "pg/timestamp",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
                 "deliveredAt": {
                   "codecId": "pg/timestamp-date@1",
                   "dataType": "pg/timestamp",
@@ -1945,10 +1970,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "9c93b70f401414f6a8c916cae199603d7eeed216f822a6b391f3f6b06a1d2af6"
+    "storageHash": "0b00d0c2b3a3a36569b704552793ef34d6b928d00472aa59b449742bf2b149f3"
   },
   "execution": {
-    "executionHash": "0c436cf8a4d9cf24eda433880f8725ef22576498eef5a1bc19e4049f8fb60a47",
+    "executionHash": "c7916dda2e191bcd8f36da546364193b7e0c5e313a4b25150fc68e39949c501d",
     "mutations": {
       "defaults": [
         {
@@ -2008,6 +2033,20 @@
           "ref": {
             "entry": "Cart",
             "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 6
+            }
+          },
+          "ref": {
+            "entry": "Order",
+            "field": "createdAt",
             "namespace": "public"
           }
         },
