@@ -8,16 +8,18 @@
     "start": "next start",
     "lint": "eslint",
     "seed": "tsx db/seed.ts",
-    "postinstall": "prisma contract emit"
+    "postinstall": "prisma contract emit",
+    "test": "jest",
+    "test:watch": "jest --watch"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@hookform/resolvers": "^7.0.10",
+    "@paypal/react-paypal-js": "^10.6.1",
     "@prisma/orm-postgres": "^8.0.0-rc.25",
     "bcrypt-ts": "^9.0.3",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
-    "dotenv": "^18.0.10",
     "lucide-react": "^1.83.0",
     "next": "16.4.3",
     "next-auth": "^5.0.0-beta.32",
@@ -33,13 +35,17 @@
   "devDependencies": {
     "@prisma/cli-engine": "^0.10.4",
     "@tailwindcss/turbopack": "^4",
-    "@types/node": "^20",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^20.19.43",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "dotenv": "^18.0.10",
     "eslint": "^9",
     "eslint-config-next": "16.4.3",
     "prisma": "^8.0.0-rc.36",
     "tailwindcss": "^4",
+    "ts-jest": "^29.4.15",
+    "ts-node": "^10.9.2",
     "tsx": "^4.23.15",
     "typescript": "^5"
   }
