@@ -5,8 +5,11 @@ import { formatError } from "../utils";
 import { auth } from "@/auth";
 import { getMyCart } from "./cart.actions";
 import { getUserById } from "./user.actions";
-import { insertOrderItemSchema, insertOrderSchema } from "../validators";
+import { insertOrderItemSchema, insertOrderSchema, paymentResultSchema } from "../validators";
 import { db } from "@/src/prisma/db";
+import { paypal } from "../paypal";
+import { PaymentResult } from "@/types";
+import { revalidatePath } from "next/cache";
 
 // Get order by id:
 
@@ -116,4 +119,126 @@ export async function createOrder() {
             message: formatError(error)
         };
     }
+}
+
+// Create new paypal order:
+
+export async function createPayPalOrder(orderId: string) {
+    try {
+
+        const order = await getOrderById(orderId);
+
+        if (!order) {
+            throw new Error("Order not found");
+        }
+
+        const price = Number(order.totalPrice);
+        const payPalOrder = await paypal.createOrder(price);
+        const paymentResult = paymentResultSchema.parse({
+            id: payPalOrder.id,
+            status: "",
+            email_address: "",
+            pricePaid: "0",
+        });
+
+        await db.orm.public.Order.where({ id: orderId }).update({ paymentResult });
+
+        return {
+            success: true,
+            message: "Item order created successfully",
+            data: payPalOrder.id,
+        };
+    } catch (error) {
+        return {
+            success: false,
+            message: formatError(error)
+        };
+    }
+}
+
+// Approve paypal order and update order to paid:
+
+export async function approvePayPalOrder(orderId: string, data: { orderID: string }) {
+    try {
+
+        const order = await getOrderById(orderId);
+
+        if (!order) {
+            throw new Error("Order not found");
+        }
+
+        const captureData = await paypal.capturePayment(data.orderID);
+
+        if (!captureData || captureData.id !== (order.paymentResult as PaymentResult)?.id || captureData.status !== "COMPLETED") {
+            throw new Error("Error in PayPal payment");
+        }
+
+        await updateOrderToPaid({
+            orderId,
+            paymentResult: {
+                id: captureData.id,
+                status: captureData.status,
+                email_address: captureData.payer.email_address,
+                pricePaid: captureData.purchase_units[0]?.payments?.captures[0]?.amount?.value
+            }
+        });
+
+        revalidatePath(`/order/${order.id}`);
+
+        return {
+            success: true,
+            message: "Your order had been paid"
+        };
+
+    } catch (error) {
+        return {
+            success: false,
+            message: formatError(error)
+        };
+    }
+}
+
+// Update order to paid:
+
+async function updateOrderToPaid({ orderId, paymentResult }: { orderId: string; paymentResult?: PaymentResult }) {
+
+    const order = await getOrderById(orderId);
+
+    if (!order) {
+        throw new Error("Order not found");
+    }
+
+    if (order.isPaid) {
+        throw new Error("Order is already paid");
+    }
+
+    if (!paymentResult) {
+        throw new Error("Payment result not found");
+    }
+
+    const validatedPaymentResult = paymentResultSchema.parse(paymentResult);
+
+    await db.transaction(async (tx) => {
+        await tx.orm.public.Order.where({ id: order.id }).update({
+            isPaid: true,
+            paidAt: new Date(),
+            paymentResult: validatedPaymentResult,
+        });
+
+        for (const item of order.orderItems) {
+            const product = await tx.orm.public.Product.where({ id: item.productId }).first();
+
+            if (!product) {
+                throw new Error(`Product ${item.productId} not found`);
+            }
+
+            if (product.stock < item.quantity) {
+                throw new Error(`Not enough stock for ${product.name}`);
+            }
+
+            await tx.orm.public.Product.where({ id: product.id }).update({
+                stock: product.stock - item.quantity,
+            });
+        }
+    });
 }

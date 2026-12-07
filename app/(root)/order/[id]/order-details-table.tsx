@@ -8,7 +8,12 @@ import { Order } from "@/types";
 import CartOrOrderItemsTable from "@/components/shared/cart-or-order-items-table";
 import CartOrOrderSummaryCard from "@/components/shared/cart-or-order-summary-card";
 
-const OrderDetailsTable = ({ order }: { order: Order }) => {
+import { PayPalButtons, PayPalScriptProvider, usePayPalScriptReducer } from "@paypal/react-paypal-js";
+import { approvePayPalOrder, createPayPalOrder } from "@/lib/actions/order.actions";
+
+import { useToastManager } from '@/components/ui/toast';
+
+const OrderDetailsTable = ({ order, paypalClientId }: { order: Order, paypalClientId: string }) => {
 
     const {
         shippingAddress,
@@ -20,11 +25,52 @@ const OrderDetailsTable = ({ order }: { order: Order }) => {
         deliveredAt,
     } = order;
 
+    const { add } = useToastManager();
+
+    const PrintLoadingState = () => {
+        const [{ isPending, isRejected }] = usePayPalScriptReducer();
+        let status = '';
+        if (isPending) {
+            status = 'Loading Paypal...';
+        }
+        else if (isRejected) {
+            status = 'Error Loading PayPal';
+        }
+
+        return status;
+    }
+
+    const handleCreatePayPalOrder = async (): Promise<string> => {
+
+        const response = await createPayPalOrder(order.id);
+
+        if (!response.success) {
+
+            add({
+                type: "error",
+                description: response.message,
+            });
+
+            throw new Error(response.message);
+        }
+
+        return response.data;
+    };
+
+    const handleApprovePayPalOrder = async (data: { orderID: string }) => {
+
+        const response = await approvePayPalOrder(order.id, data);
+
+        add({
+            type: !response.success ? "error" : "success",
+            description: response.message
+        });
+    }
 
     return (<>
         <h1 className="py-4 text-2xl">Order {formatId(order.id)}</h1>
         <div className="grid md:grid-cols-3 md:gap-5">
-            <div className="col-span-2 space-4-y overlow-x-auto">
+            <div className="md:col-span-2 space-y-4 overflow-x-auto">
                 <Card>
                     <CardContent className="p-4 gap-4">
                         <h2 className="text-xl pb-4">Payment Method</h2>
@@ -61,7 +107,18 @@ const OrderDetailsTable = ({ order }: { order: Order }) => {
                         <CartOrOrderItemsTable items={orderItems} />
                     </CardContent>
                 </Card>
-                <CartOrOrderSummaryCard data={order} />
+            </div>
+            <div>
+                <CartOrOrderSummaryCard data={order}>
+                    {!isPaid && paymentMethod === 'PayPal' && (
+                        <div>
+                            <PayPalScriptProvider options={{ clientId: paypalClientId }}>
+                                <PrintLoadingState />
+                                <PayPalButtons createOrder={handleCreatePayPalOrder} onApprove={handleApprovePayPalOrder} />
+                            </PayPalScriptProvider>
+                        </div>
+                    )}
+                </CartOrOrderSummaryCard>
             </div>
         </div>
     </>);

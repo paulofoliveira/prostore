@@ -10,7 +10,7 @@ export const paypal = {
         const response = await fetch(url, {
             method: 'POST',
             headers: {
-                'Content-Type': 'application',
+                'Content-Type': 'application/json',
                 Authorization: `Bearer ${accessToken}`
             },
             body: JSON.stringify({
@@ -68,8 +68,7 @@ async function generateAccessToken() {
 
 async function handleResponse(response: Response) {
     if (response.ok) {
-        const jsonData = await response.json();
-        return jsonData.access_token;
+        return await response.json();
     }
     else {
         const errorMessage = await response.text();

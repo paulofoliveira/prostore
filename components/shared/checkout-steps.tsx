@@ -1,6 +1,5 @@
 import { cn } from "@/lib/utils";
 import React from "react";
-import { hr } from "zod/v4/locales";
 
 const CheckoutSteps = ({ current = 0 }) => {
 
