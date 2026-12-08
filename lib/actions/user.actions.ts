@@ -1,7 +1,7 @@
 'use server';
 
 import { isRedirectError } from "next/dist/client/components/redirect-error";
-import { paymentMethodSchema, shippingAddressSchema, signInFormSchema, signUpFormSchema } from "../validators";
+import { paymentMethodSchema, shippingAddressSchema, signInFormSchema, signUpFormSchema, updateProfileSchema } from "../validators";
 import { auth, signIn, signOut } from "@/auth";
 import { db } from "@/src/prisma/db";
 import { hash } from "bcrypt-ts";
@@ -155,6 +155,38 @@ export async function updateUserPaymentMethod(data: z.infer<typeof paymentMethod
         return {
             success: true,
             message: "Payment method updated successfully"
+        };
+    } catch (error) {
+        return {
+            success: false,
+            message: formatError(error)
+        };
+    }
+}
+
+// Update the user profile:
+
+export async function updateProfile(data: z.infer<typeof updateProfileSchema>) {
+    try {
+        const { name } = updateProfileSchema.parse(data);
+        const session = await auth();
+        const userId = session?.user?.id;
+
+        if (!userId) {
+            throw new Error("User not found");
+        }
+
+        const user = await getUserById(userId);
+
+        if (!user) {
+            throw new Error("User not found");
+        }
+
+        await db.orm.public.User.where({ id: userId }).update({ name });
+
+        return {
+            success: true,
+            message: "Profile updated successfully"
         };
     } catch (error) {
         return {
