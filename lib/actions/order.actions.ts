@@ -10,6 +10,7 @@ import { db } from "@/src/prisma/db";
 import { paypal } from "../paypal";
 import { PaymentResult } from "@/types";
 import { revalidatePath } from "next/cache";
+import { PAGE_SIZE } from "../constants";
 
 // Get order by id:
 
@@ -241,4 +242,37 @@ async function updateOrderToPaid({ orderId, paymentResult }: { orderId: string; 
             });
         }
     });
+}
+
+// Get user's orders:
+
+export async function getMyOrders({ limit = PAGE_SIZE, page }: {
+    limit?: number;
+    page: number;
+}) {
+    const session = await auth();
+
+    if (!session)
+        throw new Error("User is not authorized");
+
+    const userId = session?.user?.id;
+
+    if (!userId)
+        throw new Error("User not found in session");
+
+    const orders = db.orm.public.Order.where({ userId });
+
+    const [data, { totalOrders }] = await Promise.all([
+        orders
+            .orderBy((order) => order.createdAt.desc())
+            .limit(limit)
+            .offset((page - 1) * limit)
+            .all(),
+        orders.aggregate((aggregate) => ({ totalOrders: aggregate.count() })),
+    ]);
+
+    return {
+        data,
+        totalPages: Math.ceil(totalOrders / limit),
+    };
 }
