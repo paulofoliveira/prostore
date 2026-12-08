@@ -7,11 +7,12 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { auth } from '@/auth';
-import { getAllOrders } from '@/lib/actions/order.actions';
+import { deleteOrder, getAllOrders } from '@/lib/actions/order.actions';
 import { formatCurrency, formatDateTime, formatId } from '@/lib/utils';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import Pagination from '@/components/shared/pagination';
+import DeleteDialog from '@/components/shared/delete-dialog';
 
 export const metadata: Metadata = {
     title: 'Admin Orders',
@@ -68,6 +69,7 @@ const OrdersPage = async (props: {
                                     <Link href={`/order/${order.id}`} className='px-2'>
                                         Details
                                     </Link>
+                                    <DeleteDialog id={order.id} action={deleteOrder} />
                                 </TableCell>
                             </TableRow>
                         ))}

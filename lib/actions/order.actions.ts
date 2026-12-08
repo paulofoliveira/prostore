@@ -358,3 +358,23 @@ export async function getOrderSummary() {
         latestSales,
     };
 }
+
+// Delete an order:
+
+export async function deleteOrder(id: string) {
+    try {
+        await db.orm.public.Order.where({ id }).delete();
+
+        revalidatePath('/admin/orders');
+
+        return {
+            success: true,
+            message: 'Order deleted successfully',
+        };
+    } catch (error) {
+        return {
+            success: false,
+            message: formatError(error),
+        };
+    }
+}
