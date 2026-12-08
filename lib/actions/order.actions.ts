@@ -276,3 +276,61 @@ export async function getMyOrders({ limit = PAGE_SIZE, page }: {
         totalPages: Math.ceil(totalOrders / limit),
     };
 }
+
+type SalesDataType = {
+    month: string;
+    totalSales: number;
+}[];
+
+// Get sales data and order summary:
+
+export async function getOrderSummary() {
+    const [
+        { ordersCount, totalSales },
+        { productsCount },
+        { usersCount },
+        ordersForSalesData,
+        latestSales,
+    ] = await Promise.all([
+        db.orm.public.Order.aggregate((aggregate) => ({
+            ordersCount: aggregate.count(),
+            totalSales: aggregate.sum("totalPrice"),
+        })),
+        db.orm.public.Product.aggregate((aggregate) => ({
+            productsCount: aggregate.count(),
+        })),
+        db.orm.public.User.aggregate((aggregate) => ({
+            usersCount: aggregate.count(),
+        })),
+        db.orm.public.Order
+            .select("createdAt", "totalPrice")
+            .orderBy((order) => order.createdAt.asc())
+            .all(),
+        db.orm.public.Order
+            .include("user", (user) => user.select("name"))
+            .orderBy((order) => order.createdAt.desc())
+            .limit(6)
+            .all(),
+    ]);
+
+    const salesByMonth = new Map<string, number>();
+
+    for (const order of ordersForSalesData) {
+        const month = `${String(order.createdAt.getUTCMonth() + 1).padStart(2, "0")}/${String(order.createdAt.getUTCFullYear()).slice(-2)}`;
+        salesByMonth.set(month, (salesByMonth.get(month) ?? 0) + Number(order.totalPrice));
+    }
+
+    const salesData: SalesDataType = Array.from(salesByMonth, ([month, totalSales]) => ({
+        month,
+        totalSales,
+    }));
+
+    return {
+        ordersCount,
+        productsCount,
+        usersCount,
+        totalSales: Number(totalSales ?? 0),
+        salesData,
+        latestSales,
+    };
+}
