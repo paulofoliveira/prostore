@@ -277,6 +277,30 @@ export async function getMyOrders({ limit = PAGE_SIZE, page }: {
     };
 }
 
+// Get all orders for the admin dashboard:
+
+export async function getAllOrders({ limit = PAGE_SIZE, page }: {
+    limit?: number;
+    page: number;
+}) {
+    const orders = db.orm.public.Order;
+
+    const [data, { totalOrders }] = await Promise.all([
+        orders
+            .include("user", (user) => user.select("name"))
+            .orderBy((order) => order.createdAt.desc())
+            .limit(limit)
+            .offset((page - 1) * limit)
+            .all(),
+        orders.aggregate((aggregate) => ({ totalOrders: aggregate.count() })),
+    ]);
+
+    return {
+        data,
+        totalPages: Math.ceil(totalOrders / limit),
+    };
+}
+
 type SalesDataType = {
     month: string;
     totalSales: number;
