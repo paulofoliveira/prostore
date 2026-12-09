@@ -126,7 +126,10 @@ const ProductForm = ({ type, product, productId }: {
                                 }));
                             }}
                             onUploadError={(error) => {
-                                add({ description: `ERROR! ${error.message}`, type: 'error' });
+                                add({
+                                    description: `ERROR! ${error.message}`,
+                                    type: 'error'
+                                });
                             }}
                         />
                     </CardContent>
@@ -149,7 +152,10 @@ const ProductForm = ({ type, product, productId }: {
                                 if (banner) setValue('banner', banner);
                             }}
                             onUploadError={(error) => {
-                                add({ description: `ERROR! ${error.message}`, type: 'error' });
+                                add({
+                                    description: `ERROR! ${error.message}`,
+                                    type: 'error'
+                                });
                             }}
                         />}
                     </CardContent>
