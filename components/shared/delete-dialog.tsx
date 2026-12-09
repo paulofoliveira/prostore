@@ -18,7 +18,15 @@ import { useState, useTransition } from 'react';
 
 type DeleteAction = (id: string) => Promise<{ success: boolean; message: string; }>;
 
-const DeleteDialog = ({ id, action }: { id: string; action: DeleteAction }) => {
+const DeleteDialog = ({
+    id,
+    action,
+    resourceName = 'order',
+}: {
+    id: string;
+    action: DeleteAction;
+    resourceName?: string;
+}) => {
     const [open, setOpen] = useState(false);
     const [isPending, startTransition] = useTransition();
     const { add } = useToastManager();
@@ -45,8 +53,10 @@ const DeleteDialog = ({ id, action }: { id: string; action: DeleteAction }) => {
             </AlertDialogTrigger>
             <AlertDialogContent>
                 <AlertDialogHeader>
-                    <AlertDialogTitle>Delete this order?</AlertDialogTitle>
-                    <AlertDialogDescription>This action cannot be undone. The order and its items will be permanently deleted.</AlertDialogDescription>
+                    <AlertDialogTitle>Delete this {resourceName}?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        This action cannot be undone. The {resourceName} will be permanently deleted.
+                    </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                     <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
