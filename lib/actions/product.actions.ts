@@ -23,6 +23,21 @@ export async function getLatestProducts(): Promise<Product[]> {
     }));
 }
 
+export async function getFeaturedProducts(): Promise<Product[]> {
+    const products = await db.orm.public.Product
+        .where({ isFeatured: true })
+        .orderBy((product) => product.createdAt.desc())
+        .limit(4)
+        .all();
+
+    return products.map((product) => ({
+        ...product,
+        images: product.images?.filter((image): image is string => image !== null) ?? [],
+        price: product.price,
+        rating: product.rating,
+    }));
+}
+
 export async function getProductBySlug(slug: string): Promise<Product | null> {
     const product = await db.orm.public.Product.where({ slug }).first();
 
