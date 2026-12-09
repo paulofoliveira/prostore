@@ -213,11 +213,7 @@ async function updateOrderToPaid({ orderId, paymentResult }: { orderId: string; 
         throw new Error("Order is already paid");
     }
 
-    if (!paymentResult) {
-        throw new Error("Payment result not found");
-    }
-
-    const validatedPaymentResult = paymentResultSchema.parse(paymentResult);
+    const validatedPaymentResult = paymentResult ? paymentResultSchema.parse(paymentResult) : undefined;
 
     await db.transaction(async (tx) => {
         await tx.orm.public.Order.where({ id: order.id }).update({
