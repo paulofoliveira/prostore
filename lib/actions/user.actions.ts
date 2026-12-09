@@ -1,7 +1,7 @@
 'use server';
 
 import { isRedirectError } from "next/dist/client/components/redirect-error";
-import { paymentMethodSchema, shippingAddressSchema, signInFormSchema, signUpFormSchema, updateProfileSchema } from "../validators";
+import { paymentMethodSchema, shippingAddressSchema, signInFormSchema, signUpFormSchema, updateProfileSchema, updateUserSchema } from "../validators";
 import { auth, signIn, signOut } from "@/auth";
 import { db } from "@/src/prisma/db";
 import { hash } from "bcrypt-ts";
@@ -68,6 +68,34 @@ export async function deleteUser(userId: string) {
         return {
             success: true,
             message: 'User deleted successfully',
+        };
+    } catch (error) {
+        return {
+            success: false,
+            message: formatError(error),
+        };
+    }
+}
+
+export async function updateUser(data: z.infer<typeof updateUserSchema>) {
+    try {
+        const session = await auth();
+
+        if (session?.user?.role !== 'admin') {
+            throw new Error('User is not authorized');
+        }
+
+        const user = updateUserSchema.parse(data);
+        await db.orm.public.User.where({ id: user.id }).update({
+            name: user.name,
+            email: user.email,
+            role: user.role,
+        });
+        revalidatePath('/admin/users');
+
+        return {
+            success: true,
+            message: 'User updated successfully',
         };
     } catch (error) {
         return {

@@ -63,8 +63,13 @@ const AdminUsersPage = async (props: {
                                         {user.role === 'user' ? 'User' : 'Admin'}
                                     </Badge>
                                 </TableCell>
-                                <TableCell>
-                                    {/* TODO: Add /admin/users/[id] before exposing the reference Edit action. */}
+                                <TableCell className='flex gap-1'>
+                                    <Button
+                                        render={<Link href={`/admin/users/${user.id}`} />}
+                                        variant='outline'
+                                        size='sm'>
+                                        Edit
+                                    </Button>
                                     <DeleteDialog id={user.id} action={deleteUser} resourceName='user' />
                                 </TableCell>
                             </TableRow>
