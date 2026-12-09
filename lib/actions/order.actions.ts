@@ -275,25 +275,26 @@ export async function getMyOrders({ limit = PAGE_SIZE, page }: {
 
 // Get all orders for the admin dashboard:
 
-export async function getAllOrders({ limit = PAGE_SIZE, page }: {
+export async function getAllOrders({ limit = PAGE_SIZE, page, query = '' }: {
     limit?: number;
     page: number;
+    query?: string;
 }) {
     const orders = db.orm.public.Order;
 
-    const [data, { totalOrders }] = await Promise.all([
-        orders
-            .include("user", (user) => user.select("name"))
-            .orderBy((order) => order.createdAt.desc())
-            .limit(limit)
-            .offset((page - 1) * limit)
-            .all(),
-        orders.aggregate((aggregate) => ({ totalOrders: aggregate.count() })),
-    ]);
+    const normalizedQuery = query.trim().toLocaleLowerCase();
+    const data = await orders
+        .include("user", (user) => user.select("name"))
+        .orderBy((order) => order.createdAt.desc())
+        .all();
+
+    const filteredOrders = data.filter((order) =>
+        !normalizedQuery || order.user?.name.toLocaleLowerCase().includes(normalizedQuery)
+    );
 
     return {
-        data,
-        totalPages: Math.ceil(totalOrders / limit),
+        data: filteredOrders.slice((page - 1) * limit, page * limit),
+        totalPages: Math.ceil(filteredOrders.length / limit),
     };
 }
 

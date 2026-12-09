@@ -13,22 +13,36 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import Pagination from '@/components/shared/pagination';
 import DeleteDialog from '@/components/shared/delete-dialog';
+import { Button } from '@/components/ui/button';
 
 export const metadata: Metadata = {
     title: 'Admin Orders',
 };
 
 const OrdersPage = async (props: {
-    searchParams: Promise<{ page?: string }>;
+    searchParams: Promise<{ page?: string; query: string; }>;
 }) => {
-    const { page = '1' } = await props.searchParams;
+    const { page = '1', query } = await props.searchParams;
+
     await requireAdmin();
 
-    const orders = await getAllOrders({ page: Number(page) || 1 });
+    const orders = await getAllOrders({ page: Number(page) || 1, query });
 
     return (
         <div className='space-y-2'>
-            <h1 className='h2-bold'>Orders</h1>
+            <div className='flex items-center gap-3'>
+                <h1 className='h2-bold'>Orders</h1>
+                {query && (
+                    <div>
+                        Filtered by <i>&quot;{query}&quot;</i>{' '}
+                        <Link href='/admin/orders'>
+                            <Button variant='outline' size='sm'>
+                                Remove Filter
+                            </Button>
+                        </Link>
+                    </div>
+                )}
+            </div>
             <div className='overflow-x-auto'>
                 <Table>
                     <TableHeader>
