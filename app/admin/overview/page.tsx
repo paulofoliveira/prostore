@@ -15,11 +15,9 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import Charts from './charts';
 
-export const metadata: Metadata = {
-    title: 'Admin Dashboard',
-};
+export const metadata: Metadata = { title: 'Admin Dashboard' };
 
-const OverviewPage = async () => {
+const AdminOverviewPage = async () => {
     const session = await auth();
 
     if (session?.user?.role !== 'admin') {
@@ -116,4 +114,4 @@ const OverviewPage = async () => {
     );
 };
 
-export default OverviewPage;
+export default AdminOverviewPage;
