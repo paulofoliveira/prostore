@@ -6,7 +6,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { auth } from '@/auth';
+import { requireAdmin } from '@/lib/auth-guard';
 import { deleteOrder, getAllOrders } from '@/lib/actions/order.actions';
 import { formatCurrency, formatDateTime, formatId } from '@/lib/utils';
 import { Metadata } from 'next';
@@ -22,11 +22,7 @@ const OrdersPage = async (props: {
     searchParams: Promise<{ page?: string }>;
 }) => {
     const { page = '1' } = await props.searchParams;
-    const session = await auth();
-
-    if (session?.user?.role !== 'admin') {
-        throw new Error('User is not authorized');
-    }
+    await requireAdmin();
 
     const orders = await getAllOrders({ page: Number(page) || 1 });
 

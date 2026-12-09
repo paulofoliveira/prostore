@@ -1,4 +1,4 @@
-import { auth } from '@/auth';
+import { requireAdmin } from '@/lib/auth-guard';
 import DeleteDialog from '@/components/shared/delete-dialog';
 import Pagination from '@/components/shared/pagination';
 import { Button } from '@/components/ui/button';
@@ -20,11 +20,7 @@ export const metadata: Metadata = { title: 'Admin Products' };
 const AdminProductsPage = async (props: {
     searchParams: Promise<{ page?: string; query?: string; category?: string }>;
 }) => {
-    const session = await auth();
-
-    if (session?.user?.role !== 'admin') {
-        throw new Error('User is not authorized');
-    }
+    await requireAdmin();
 
     const { page: pageParam, query = '', category = '' } = await props.searchParams;
     const page = Number(pageParam) || 1;

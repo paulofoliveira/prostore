@@ -7,7 +7,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { auth } from '@/auth';
+import { requireAdmin } from '@/lib/auth-guard';
 import { getOrderSummary } from '@/lib/actions/order.actions';
 import { formatCurrency, formatDateTime, formatNumber } from '@/lib/utils';
 import { BadgeDollarSign, Barcode, CreditCard, Users } from 'lucide-react';
@@ -18,11 +18,7 @@ import Charts from './charts';
 export const metadata: Metadata = { title: 'Admin Dashboard' };
 
 const AdminOverviewPage = async () => {
-    const session = await auth();
-
-    if (session?.user?.role !== 'admin') {
-        throw new Error('User is not authorized');
-    }
+    await requireAdmin();
 
     const summary = await getOrderSummary();
 
