@@ -8,6 +8,8 @@ import { hash } from "bcrypt-ts";
 import { formatError } from "../utils";
 import { ShippingAddress } from "@/types";
 import { z } from "zod";
+import { PAGE_SIZE } from "../constants";
+import { revalidatePath } from "next/cache";
 
 export async function getUserById(userId: string) {
     const user = await db.orm.public.User.where({ id: userId }).first();
@@ -17,6 +19,61 @@ export async function getUserById(userId: string) {
     }
 
     return user;
+}
+
+// Get all users for the admin dashboard:
+
+export async function getAllUsers({ limit = PAGE_SIZE, page }: {
+    limit?: number;
+    page: number;
+}) {
+    const session = await auth();
+
+    if (session?.user?.role !== 'admin') {
+        throw new Error('User is not authorized');
+    }
+
+    const users = db.orm.public.User;
+
+    const [data, { totalUsers }] = await Promise.all([
+        users
+            .select('id', 'name', 'email', 'role', 'createdAt')
+            .orderBy((user) => user.createdAt.desc())
+            .limit(limit)
+            .offset((page - 1) * limit)
+            .all(),
+        users.aggregate((aggregate) => ({ totalUsers: aggregate.count() })),
+    ]);
+
+    return {
+        data,
+        totalPages: Math.ceil(totalUsers / limit),
+    };
+}
+
+// Delete a user from the admin dashboard:
+export async function deleteUser(userId: string) {
+    try {
+        const session = await auth();
+
+        if (session?.user?.role !== 'admin') {
+            throw new Error('User is not authorized');
+        }
+
+        const user = await getUserById(userId);
+        await db.orm.public.User.where({ id: user.id }).delete();
+        revalidatePath('/admin/users');
+
+        return {
+            success: true,
+            message: 'User deleted successfully',
+        };
+    } catch (error) {
+        return {
+            success: false,
+            message: formatError(error),
+        };
+    }
 }
 
 export async function updateUserAddress(data: ShippingAddress) {
