@@ -1,13 +1,15 @@
 'use server';
 
 import { isRedirectError } from "next/dist/client/components/redirect-error";
-import { paymentMethodSchema, shippingAddressSchema, signInFormSchema, signUpFormSchema, updateProfileSchema } from "../validators";
+import { paymentMethodSchema, shippingAddressSchema, signInFormSchema, signUpFormSchema, updateProfileSchema, updateUserSchema } from "../validators";
 import { auth, signIn, signOut } from "@/auth";
 import { db } from "@/src/prisma/db";
 import { hash } from "bcrypt-ts";
 import { formatError } from "../utils";
 import { ShippingAddress } from "@/types";
 import { z } from "zod";
+import { PAGE_SIZE } from "../constants";
+import { revalidatePath } from "next/cache";
 
 export async function getUserById(userId: string) {
     const user = await db.orm.public.User.where({ id: userId }).first();
@@ -17,6 +19,90 @@ export async function getUserById(userId: string) {
     }
 
     return user;
+}
+
+// Get all users for the admin dashboard:
+
+export async function getAllUsers({ limit = PAGE_SIZE, page, searchText = '' }: {
+    limit?: number;
+    page: number;
+    searchText?: string;
+}) {
+    const session = await auth();
+
+    if (session?.user?.role !== 'admin') {
+        throw new Error('User is not authorized');
+    }
+
+    const users = db.orm.public.User;
+
+    const normalizedSearchText = searchText.trim().toLocaleLowerCase();
+    const data = await users
+        .select('id', 'name', 'email', 'role', 'createdAt')
+        .orderBy((user) => user.createdAt.desc())
+        .all();
+
+    const filteredUsers = data.filter((user) =>
+        !normalizedSearchText || user.name.toLocaleLowerCase().includes(normalizedSearchText)
+    );
+
+    return {
+        data: filteredUsers.slice((page - 1) * limit, page * limit),
+        totalPages: Math.ceil(filteredUsers.length / limit),
+    };
+}
+
+// Delete a user from the admin dashboard:
+export async function deleteUser(userId: string) {
+    try {
+        const session = await auth();
+
+        if (session?.user?.role !== 'admin') {
+            throw new Error('User is not authorized');
+        }
+
+        const user = await getUserById(userId);
+        await db.orm.public.User.where({ id: user.id }).delete();
+        revalidatePath('/admin/users');
+
+        return {
+            success: true,
+            message: 'User deleted successfully',
+        };
+    } catch (error) {
+        return {
+            success: false,
+            message: formatError(error),
+        };
+    }
+}
+
+export async function updateUser(data: z.infer<typeof updateUserSchema>) {
+    try {
+        const session = await auth();
+
+        if (session?.user?.role !== 'admin') {
+            throw new Error('User is not authorized');
+        }
+
+        const user = updateUserSchema.parse(data);
+        await db.orm.public.User.where({ id: user.id }).update({
+            name: user.name,
+            email: user.email,
+            role: user.role,
+        });
+        revalidatePath('/admin/users');
+
+        return {
+            success: true,
+            message: 'User updated successfully',
+        };
+    } catch (error) {
+        return {
+            success: false,
+            message: formatError(error),
+        };
+    }
 }
 
 export async function updateUserAddress(data: ShippingAddress) {

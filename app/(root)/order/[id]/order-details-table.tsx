@@ -9,11 +9,13 @@ import CartOrOrderItemsTable from "@/components/shared/cart-or-order-items-table
 import CartOrOrderSummaryCard from "@/components/shared/cart-or-order-summary-card";
 
 import { PayPalButtons, PayPalScriptProvider, usePayPalScriptReducer } from "@paypal/react-paypal-js";
-import { approvePayPalOrder, createPayPalOrder } from "@/lib/actions/order.actions";
+import { approvePayPalOrder, createPayPalOrder, deliverOrder, updateOrderToPaidCashOnDelivery } from "@/lib/actions/order.actions";
 
 import { useToastManager } from '@/components/ui/toast';
+import { useTransition } from "react";
+import { Button } from "@/components/ui/button";
 
-const OrderDetailsTable = ({ order, paypalClientId }: { order: Order, paypalClientId: string }) => {
+const OrderDetailsTable = ({ order, paypalClientId, isAdmin = false }: { order: Order, paypalClientId: string, isAdmin: boolean }) => {
 
     const {
         shippingAddress,
@@ -65,7 +67,49 @@ const OrderDetailsTable = ({ order, paypalClientId }: { order: Order, paypalClie
             type: !response.success ? "error" : "success",
             description: response.message
         });
-    }
+    };
+
+    // Button to mark order as paid:
+
+    const MarkAsPaidButton = () => {
+
+        const [isPending, startTransition] = useTransition();
+        const { add } = useToastManager();
+
+        return (<>
+            <Button type="button" disabled={isPending} onClick={() =>
+                startTransition(async () => {
+                    const response = await updateOrderToPaidCashOnDelivery(order.id);
+                    add({
+                        type: !response.success ? "error" : "success",
+                        description: response.message
+                    });
+                })}>
+                {isPending ? 'processing...' : 'Mark as Paid'}
+            </Button>
+        </>)
+    };
+
+    // Button to mark order as delivered:
+
+    const MarkAsDeliveredButton = () => {
+
+        const [isPending, startTransition] = useTransition();
+        const { add } = useToastManager();
+
+        return (<>
+            <Button type="button" disabled={isPending} onClick={() =>
+                startTransition(async () => {
+                    const response = await deliverOrder(order.id);
+                    add({
+                        type: !response.success ? "error" : "success",
+                        description: response.message
+                    });
+                })}>
+                {isPending ? 'processing...' : 'Mark as Delivered'}
+            </Button>
+        </>)
+    };
 
     return (<>
         <h1 className="py-4 text-2xl">Order {formatId(order.id)}</h1>
@@ -117,6 +161,14 @@ const OrderDetailsTable = ({ order, paypalClientId }: { order: Order, paypalClie
                                 <PayPalButtons createOrder={handleCreatePayPalOrder} onApprove={handleApprovePayPalOrder} />
                             </PayPalScriptProvider>
                         </div>
+                    )}
+
+                    {isAdmin && !isPaid && paymentMethod === 'CashOnDelivery' && (
+                        <MarkAsPaidButton />
+                    )}
+
+                    {isAdmin && isPaid && !isDelivered && (
+                        <MarkAsDeliveredButton />
                     )}
                 </CartOrOrderSummaryCard>
             </div>

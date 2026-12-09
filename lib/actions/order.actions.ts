@@ -213,11 +213,7 @@ async function updateOrderToPaid({ orderId, paymentResult }: { orderId: string; 
         throw new Error("Order is already paid");
     }
 
-    if (!paymentResult) {
-        throw new Error("Payment result not found");
-    }
-
-    const validatedPaymentResult = paymentResultSchema.parse(paymentResult);
+    const validatedPaymentResult = paymentResult ? paymentResultSchema.parse(paymentResult) : undefined;
 
     await db.transaction(async (tx) => {
         await tx.orm.public.Order.where({ id: order.id }).update({
@@ -275,4 +271,164 @@ export async function getMyOrders({ limit = PAGE_SIZE, page }: {
         data,
         totalPages: Math.ceil(totalOrders / limit),
     };
+}
+
+// Get all orders for the admin dashboard:
+
+export async function getAllOrders({ limit = PAGE_SIZE, page, query = '' }: {
+    limit?: number;
+    page: number;
+    query?: string;
+}) {
+    const orders = db.orm.public.Order;
+
+    const normalizedQuery = query.trim().toLocaleLowerCase();
+    const data = await orders
+        .include("user", (user) => user.select("name"))
+        .orderBy((order) => order.createdAt.desc())
+        .all();
+
+    const filteredOrders = data.filter((order) =>
+        !normalizedQuery || order.user?.name.toLocaleLowerCase().includes(normalizedQuery)
+    );
+
+    return {
+        data: filteredOrders.slice((page - 1) * limit, page * limit),
+        totalPages: Math.ceil(filteredOrders.length / limit),
+    };
+}
+
+type SalesDataType = {
+    month: string;
+    totalSales: number;
+}[];
+
+// Get sales data and order summary:
+
+export async function getOrderSummary() {
+    const [
+        { ordersCount, totalSales },
+        { productsCount },
+        { usersCount },
+        ordersForSalesData,
+        latestSales,
+    ] = await Promise.all([
+        db.orm.public.Order.aggregate((aggregate) => ({
+            ordersCount: aggregate.count(),
+            totalSales: aggregate.sum("totalPrice"),
+        })),
+        db.orm.public.Product.aggregate((aggregate) => ({
+            productsCount: aggregate.count(),
+        })),
+        db.orm.public.User.aggregate((aggregate) => ({
+            usersCount: aggregate.count(),
+        })),
+        db.orm.public.Order
+            .select("createdAt", "totalPrice")
+            .orderBy((order) => order.createdAt.asc())
+            .all(),
+        db.orm.public.Order
+            .include("user", (user) => user.select("name"))
+            .orderBy((order) => order.createdAt.desc())
+            .limit(6)
+            .all(),
+    ]);
+
+    const salesByMonth = new Map<string, number>();
+
+    for (const order of ordersForSalesData) {
+        const month = `${String(order.createdAt.getUTCMonth() + 1).padStart(2, "0")}/${String(order.createdAt.getUTCFullYear()).slice(-2)}`;
+        salesByMonth.set(month, (salesByMonth.get(month) ?? 0) + Number(order.totalPrice));
+    }
+
+    const salesData: SalesDataType = Array.from(salesByMonth, ([month, totalSales]) => ({
+        month,
+        totalSales,
+    }));
+
+    return {
+        ordersCount,
+        productsCount,
+        usersCount,
+        totalSales: Number(totalSales ?? 0),
+        salesData,
+        latestSales,
+    };
+}
+
+// Delete an order:
+
+export async function deleteOrder(id: string) {
+    try {
+        await db.orm.public.Order.where({ id }).delete();
+
+        revalidatePath('/admin/orders');
+
+        return {
+            success: true,
+            message: 'Order deleted successfully',
+        };
+    } catch (error) {
+        return {
+            success: false,
+            message: formatError(error),
+        };
+    }
+}
+
+// Update "Cash on Delivery" (COD) order to paid:
+
+export async function updateOrderToPaidCashOnDelivery(orderId: string) {
+    try {
+
+        await updateOrderToPaid({ orderId });
+        revalidatePath(`/order/${orderId}`);
+
+        return {
+            success: true,
+            message: "Order marked as paid"
+        };
+
+    } catch (error) {
+        return {
+            success: false,
+            message: formatError(error),
+        };
+    }
+}
+
+// Update "Cash on Delivery" (COD) order to delivered:
+
+
+export async function deliverOrder(orderId: string) {
+    try {
+
+        const order = await db.orm.public.Order.where({ id: orderId }).first();
+
+        if (!order) {
+            throw new Error("Order not found");
+        }
+
+        if (!order.isPaid) {
+            throw new Error("Order is not paid");
+        }
+
+        await db.orm.public.Order.where({ id: orderId }).update({
+            isDelivered: true,
+            deliveredAt: new Date()
+        });
+
+        revalidatePath(`/order/${orderId}`);
+
+        return {
+            success: true,
+            message: "Order has been marked delivered"
+        };
+
+    } catch (error) {
+        return {
+            success: false,
+            message: formatError(error),
+        };
+    }
 }
