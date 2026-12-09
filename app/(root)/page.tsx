@@ -7,8 +7,6 @@ const HomePage = async () => {
   const latestProducts = await getLatestProducts();
   const featuredProducts = await getFeaturedProducts();
 
-  console.log(featuredProducts);
-
   return (<>
     {featuredProducts.length > 0 && (
       <ProductCarousel data={featuredProducts} />
