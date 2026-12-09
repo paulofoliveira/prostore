@@ -82,6 +82,17 @@ export async function getAllProducts({
     };
 }
 
+export async function getAllCategories() {
+    const products = await db.orm.public.Product.select('category').all();
+    const categories = new Map<string, number>();
+
+    for (const product of products) {
+        categories.set(product.category, (categories.get(product.category) ?? 0) + 1);
+    }
+
+    return Array.from(categories, ([category, _count]) => ({ category, _count }));
+}
+
 export async function deleteProduct(id: string) {
     try {
         const session = await auth();
