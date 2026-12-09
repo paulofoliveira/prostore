@@ -6,6 +6,8 @@ import { auth } from "@/auth";
 import { PAGE_SIZE, LATEST_PRODUCTS_LIMIT } from "../constants";
 import { formatError } from "../utils";
 import { revalidatePath } from "next/cache";
+import { insertProductSchema, updateProductSchema } from "../validators";
+import z from "zod";
 
 export async function getLatestProducts(): Promise<Product[]> {
     const products = await db.orm.public.Product
@@ -23,6 +25,19 @@ export async function getLatestProducts(): Promise<Product[]> {
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
     const product = await db.orm.public.Product.where({ slug }).first();
+
+    if (!product) return null;
+
+    return {
+        ...product,
+        images: product.images?.filter((image): image is string => image !== null) ?? [],
+        price: product.price,
+        rating: product.rating,
+    };
+}
+
+export async function getProductById(id: string): Promise<Product | null> {
+    const product = await db.orm.public.Product.where({ id }).first();
 
     if (!product) return null;
 
@@ -81,6 +96,62 @@ export async function deleteProduct(id: string) {
         return {
             success: true,
             message: 'Product deleted successfully',
+        };
+    } catch (error) {
+        return {
+            success: false,
+            message: formatError(error),
+        };
+    }
+}
+
+export async function updateProduct(id: string, data: z.infer<typeof updateProductSchema>) {
+    try {
+        const session = await auth();
+
+        if (session?.user?.role !== 'admin') {
+            throw new Error('User is not authorized');
+        }
+
+        const product = insertProductSchema.parse(data);
+        const productExists = await db.orm.public.Product.where({ id }).first();
+
+        if (!productExists) {
+            throw new Error('Product not found');
+        }
+
+        await db.orm.public.Product.where({ id }).update(product);
+        revalidatePath('/admin/products');
+        revalidatePath(`/admin/products/${id}`);
+        revalidatePath(`/product/${product.slug}`);
+
+        return {
+            success: true,
+            message: 'Product updated successfully',
+        };
+    } catch (error) {
+        return {
+            success: false,
+            message: formatError(error),
+        };
+    }
+}
+
+export async function createProduct(data: z.infer<typeof insertProductSchema>) {
+    try {
+        const session = await auth();
+
+        if (session?.user?.role !== 'admin') {
+            throw new Error('User is not authorized');
+        }
+
+        const product = insertProductSchema.parse(data);
+        await db.orm.public.Product.create(product);
+        revalidatePath('/admin/products');
+
+        return {
+            success: true,
+            message: 'Product created successfully',
         };
     } catch (error) {
         return {
