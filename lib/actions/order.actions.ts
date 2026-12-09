@@ -378,3 +378,60 @@ export async function deleteOrder(id: string) {
         };
     }
 }
+
+// Update "Cash on Delivery" (COD) order to paid:
+
+export async function updateOrderToPaidCashOnDelivery(orderId: string) {
+    try {
+
+        await updateOrderToPaid({ orderId });
+        revalidatePath(`/order/${orderId}`);
+
+        return {
+            success: true,
+            message: "Order marked as paid"
+        };
+
+    } catch (error) {
+        return {
+            success: false,
+            message: formatError(error),
+        };
+    }
+}
+
+// Update "Cash on Delivery" (COD) order to delivered:
+
+
+export async function deliverOrder(orderId: string) {
+    try {
+
+        const order = await db.orm.public.Order.where({ id: orderId }).first();
+
+        if (!order) {
+            throw new Error("Order not found");
+        }
+
+        if (!order.isPaid) {
+            throw new Error("Order is not paid");
+        }
+
+        await db.orm.public.Order.where({ id: orderId }).update({
+            isDelivered: true,
+            deliveredAt: new Date()
+        });
+
+        revalidatePath(`/order/${orderId}`);
+
+        return {
+            success: true,
+            message: "Order has been marked delivered"
+        };
+
+    } catch (error) {
+        return {
+            success: false,
+            message: formatError(error),
+        };
+    }
+}

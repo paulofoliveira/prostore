@@ -50,9 +50,7 @@ const OrdersPage = async (props: {
                         {orders.data.map((order) => (
                             <TableRow key={order.id}>
                                 <TableCell>{formatId(order.id)}</TableCell>
-                                <TableCell>
-                                    {formatDateTime(order.createdAt).dateTime}
-                                </TableCell>
+                                <TableCell>{formatDateTime(order.createdAt).dateTime}</TableCell>
                                 <TableCell>{order.user?.name ?? 'Deleted User'}</TableCell>
                                 <TableCell>{formatCurrency(order.totalPrice)}</TableCell>
                                 <TableCell>
@@ -66,9 +64,7 @@ const OrdersPage = async (props: {
                                         : 'Not Delivered'}
                                 </TableCell>
                                 <TableCell>
-                                    <Link href={`/order/${order.id}`} className='px-2'>
-                                        Details
-                                    </Link>
+                                    <Link href={`/order/${order.id}`} className='px-2'>Details</Link>
                                     <DeleteDialog id={order.id} action={deleteOrder} />
                                 </TableCell>
                             </TableRow>
