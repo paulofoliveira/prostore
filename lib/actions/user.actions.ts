@@ -23,9 +23,10 @@ export async function getUserById(userId: string) {
 
 // Get all users for the admin dashboard:
 
-export async function getAllUsers({ limit = PAGE_SIZE, page }: {
+export async function getAllUsers({ limit = PAGE_SIZE, page, searchText = '' }: {
     limit?: number;
     page: number;
+    searchText?: string;
 }) {
     const session = await auth();
 
@@ -35,19 +36,19 @@ export async function getAllUsers({ limit = PAGE_SIZE, page }: {
 
     const users = db.orm.public.User;
 
-    const [data, { totalUsers }] = await Promise.all([
-        users
-            .select('id', 'name', 'email', 'role', 'createdAt')
-            .orderBy((user) => user.createdAt.desc())
-            .limit(limit)
-            .offset((page - 1) * limit)
-            .all(),
-        users.aggregate((aggregate) => ({ totalUsers: aggregate.count() })),
-    ]);
+    const normalizedSearchText = searchText.trim().toLocaleLowerCase();
+    const data = await users
+        .select('id', 'name', 'email', 'role', 'createdAt')
+        .orderBy((user) => user.createdAt.desc())
+        .all();
+
+    const filteredUsers = data.filter((user) =>
+        !normalizedSearchText || user.name.toLocaleLowerCase().includes(normalizedSearchText)
+    );
 
     return {
-        data,
-        totalPages: Math.ceil(totalUsers / limit),
+        data: filteredUsers.slice((page - 1) * limit, page * limit),
+        totalPages: Math.ceil(filteredUsers.length / limit),
     };
 }
 
