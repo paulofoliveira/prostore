@@ -65,18 +65,31 @@ export async function getProductById(id: string): Promise<Product | null> {
 }
 
 export async function getAllProducts({
-    query = '',
-    category = '',
+    query = 'all',
+    category = 'all',
     limit = PAGE_SIZE,
     page,
+    price = 'all',
+    rating = 'all',
+    sort = 'newest',
 }: {
     query?: string;
     category?: string;
     limit?: number;
     page: number;
+    price?: string;
+    rating?: string;
+    sort?: string;
 }) {
     const normalizedQuery = query.trim().toLocaleLowerCase();
     const normalizedCategory = category.trim().toLocaleLowerCase();
+    const [minimumPrice, maximumPrice] = price.split('-').map(Number);
+    const hasPriceFilter =
+        price !== 'all' &&
+        Number.isFinite(minimumPrice) &&
+        Number.isFinite(maximumPrice);
+    const minimumRating = Number(rating);
+    const hasRatingFilter = rating !== 'all' && Number.isFinite(minimumRating);
 
     // The current Prisma ORM preview API does not expose Prisma Client's
     // case-insensitive `contains` filter, so filter the ordered result set.
@@ -85,15 +98,40 @@ export async function getAllProducts({
         .all();
 
     const filteredProducts = products.filter((product) => {
-        const matchesQuery = !normalizedQuery || product.name.toLocaleLowerCase().includes(normalizedQuery);
-        const matchesCategory = !normalizedCategory || product.category.toLocaleLowerCase() === normalizedCategory;
+        const matchesQuery =
+            !normalizedQuery ||
+            normalizedQuery === 'all' ||
+            product.name.toLocaleLowerCase().includes(normalizedQuery);
+        const matchesCategory =
+            !normalizedCategory ||
+            normalizedCategory === 'all' ||
+            product.category.toLocaleLowerCase() === normalizedCategory;
+        const productPrice = Number(product.price);
+        const matchesPrice =
+            !hasPriceFilter ||
+            (productPrice >= minimumPrice && productPrice <= maximumPrice);
+        const matchesRating =
+            !hasRatingFilter || Number(product.rating) >= minimumRating;
 
-        return matchesQuery && matchesCategory;
+        return matchesQuery && matchesCategory && matchesPrice && matchesRating;
+    });
+
+    const sortedProducts = filteredProducts.sort((first, second) => {
+        if (sort === 'lowest') return Number(first.price) - Number(second.price);
+        if (sort === 'highest') return Number(second.price) - Number(first.price);
+        if (sort === 'rating') return Number(second.rating) - Number(first.rating);
+
+        return second.createdAt.getTime() - first.createdAt.getTime();
     });
 
     return {
-        data: filteredProducts.slice((page - 1) * limit, page * limit),
-        totalPages: Math.ceil(filteredProducts.length / limit),
+        data: sortedProducts.slice((page - 1) * limit, page * limit).map((product) => ({
+            ...product,
+            images: product.images?.filter((image): image is string => image !== null) ?? [],
+            price: product.price,
+            rating: product.rating,
+        })),
+        totalPages: Math.ceil(sortedProducts.length / limit),
     };
 }
 
