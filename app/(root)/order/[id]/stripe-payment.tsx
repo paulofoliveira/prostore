@@ -53,7 +53,7 @@ const StripePayment = ({ priceInCents, orderId, clientSecret }: { priceInCents: 
                     <div>
                         <LinkAuthenticationElement onChange={(e) => setEmail(e.value.email)} />
                     </div>
-                    <Button className="w-full" size="lg" disabled={stripe == null || elements == null || isLoading}>
+                    <Button type="submit" className="w-full" size="lg" disabled={stripe == null || elements == null || isLoading}>
                         {isLoading ? 'Purchasing...' : `Purchase ${formatCurrency(priceInCents / 100)}`}
                     </Button>
                 </form>
