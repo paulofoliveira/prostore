@@ -22,6 +22,11 @@ const nextConfig: NextConfig = {
         hostname: 'utfs.io',
         port: '',
       },
+      {
+        protocol: 'https',
+        hostname: 'yymfh1p2hs.ufs.sh',
+        port: '',
+      },
     ],
   },
 };
