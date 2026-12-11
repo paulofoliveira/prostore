@@ -15,7 +15,7 @@ import { useToastManager } from '@/components/ui/toast';
 import { useTransition } from "react";
 import { Button } from "@/components/ui/button";
 
-const OrderDetailsTable = ({ order, paypalClientId, isAdmin = false }: { order: Order, paypalClientId: string, isAdmin: boolean }) => {
+const OrderDetailsTable = ({ order, stripeClientSecret, paypalClientId, isAdmin = false }: { order: Order, stripeClientSecret: string | null; paypalClientId: string, isAdmin: boolean }) => {
 
     const {
         shippingAddress,
