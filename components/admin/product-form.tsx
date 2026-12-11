@@ -18,14 +18,18 @@ import slugify from 'slugify';
 
 type ProductValues = Omit<Product, 'id' | 'rating' | 'numReviews' | 'createdAt'>;
 
+const createEmptyProduct = (): ProductValues => ({
+    ...productDefaultValues,
+    images: [],
+});
+
 const ProductForm = ({ type, product, productId }: {
     type: 'Create' | 'Update'; product?: Product; productId?: string;
 }) => {
     const router = useRouter();
     const { add } = useToastManager();
     const [isPending, startTransition] = useTransition();
-    const initialValues = product ?? productDefaultValues;
-    const [values, setValues] = useState<ProductValues>(initialValues);
+    const [values, setValues] = useState<ProductValues>(() => product ?? createEmptyProduct());
 
     const setValue = <K extends keyof ProductValues>(key: K, value: ProductValues[K]) => {
         setValues((current) => ({ ...current, [key]: value }));
@@ -90,8 +94,10 @@ const ProductForm = ({ type, product, productId }: {
                 type: response.success ? 'success' : 'error'
             });
 
-            if (response.success)
+            if (response.success) {
+                setValues(createEmptyProduct());
                 router.push('/admin/products');
+            }
         });
     };
 

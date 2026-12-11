@@ -17,7 +17,7 @@ const AdminProductUpdatePage = async (props: { params: Promise<{ id: string }> }
     return (
         <div className='mx-auto max-w-5xl space-y-8'>
             <h1 className='h2-bold'>Update Product</h1>
-            <ProductForm type='Update' product={product} productId={product.id} />
+            <ProductForm key={product.id} type='Update' product={product} productId={product.id} />
         </div>
     );
 };
