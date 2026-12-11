@@ -15,9 +15,9 @@ export type OrderItem = z.infer<typeof insertOrderItemSchema>;
 export type Order = z.infer<typeof insertOrderSchema> & {
     id: string;
     createdAt: Date;
-    isPaid: Boolean;
+    isPaid: boolean;
     paidAt: Date | null;
-    isDelivered: Boolean;
+    isDelivered: boolean;
     deliveredAt: Date | null;
     orderItems: OrderItem[];
     user: { name: string; email: string; }
@@ -27,6 +27,6 @@ export type PaymentResult = z.infer<typeof paymentResultSchema>;
 
 export type Review = z.infer<typeof insertReviewSchema> & {
     id: string;
-    createAt: Date;
-    user?: { name: string }
+    createdAt: Date;
+    user?: { name: string } | null;
 };

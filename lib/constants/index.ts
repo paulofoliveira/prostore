@@ -47,6 +47,6 @@ export const USER_ROLES = process.env.USER_ROLES ? process.env.USER_ROLES.split(
 
 export const reviewFormDefaultValues = {
     title: '',
-    comment: '',
-    rating: 0
+    description: '',
+    rating: 0,
 };
