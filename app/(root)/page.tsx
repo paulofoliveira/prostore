@@ -1,3 +1,4 @@
+import IconBoxes from "@/components/icon-boxes";
 import ProductCarousel from "@/components/shared/product/product-carousel";
 import ProductList from "@/components/shared/product/product-list";
 import { getFeaturedProducts, getLatestProducts } from "@/lib/actions/product.actions";
@@ -12,6 +13,7 @@ const HomePage = async () => {
       <ProductCarousel data={featuredProducts} />
     )}
     <ProductList data={latestProducts} title="Newest Arrivals" limit={4} />
+    <IconBoxes />
   </>);
 }
 
