@@ -37,8 +37,6 @@ export const productDefaultValues = {
     description: '',
     price: '0',
     stock: 0,
-    rating: '0',
-    numReviews: '0',
     isFeatured: false,
     banner: null,
 };
