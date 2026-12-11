@@ -201,7 +201,7 @@ export async function approvePayPalOrder(orderId: string, data: { orderID: strin
 
 // Update order to paid:
 
-async function updateOrderToPaid({ orderId, paymentResult }: { orderId: string; paymentResult?: PaymentResult }) {
+export async function updateOrderToPaid({ orderId, paymentResult }: { orderId: string; paymentResult?: PaymentResult }) {
 
     const order = await getOrderById(orderId);
 
