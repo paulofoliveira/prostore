@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { cartItemSchema, insertCartSchema, insertOrderItemSchema, insertOrderSchema, insertProductSchema, paymentResultSchema, shippingAddressSchema } from '@/lib/validators';
+import { cartItemSchema, insertCartSchema, insertOrderItemSchema, insertOrderSchema, insertProductSchema, insertReviewSchema, paymentResultSchema, shippingAddressSchema } from '@/lib/validators';
 
 export type Product = z.infer<typeof insertProductSchema> & {
     id: string;
@@ -15,12 +15,18 @@ export type OrderItem = z.infer<typeof insertOrderItemSchema>;
 export type Order = z.infer<typeof insertOrderSchema> & {
     id: string;
     createdAt: Date;
-    isPaid: Boolean;
+    isPaid: boolean;
     paidAt: Date | null;
-    isDelivered: Boolean;
+    isDelivered: boolean;
     deliveredAt: Date | null;
     orderItems: OrderItem[];
     user: { name: string; email: string; }
 };
 
 export type PaymentResult = z.infer<typeof paymentResultSchema>;
+
+export type Review = z.infer<typeof insertReviewSchema> & {
+    id: string;
+    createdAt: Date;
+    user?: { name: string } | null;
+};
