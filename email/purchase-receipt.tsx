@@ -19,7 +19,7 @@ require('dotenv').config();
 
 PurchaseReceiptEmail.PreviewProps = {
     order: {
-        id: crypto.randomUUID(),
+        id: "462cd5b3-0485-4e5c-baeb-984984e6e461",
         userId: '123',
         user: {
             name: 'John Doe',

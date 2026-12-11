@@ -10,7 +10,8 @@
     "seed": "tsx db/seed.ts",
     "postinstall": "prisma contract emit",
     "test": "jest",
-    "test:watch": "jest --watch"
+    "test:watch": "jest --watch",
+    "email": "cp .env ./node_modules/react-email && email dev --dir email --port 3001"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -47,6 +48,7 @@
   },
   "devDependencies": {
     "@prisma/cli-engine": "^0.10.4",
+    "@react-email/ui": "^6.11.20",
     "@tailwindcss/turbopack": "^4",
     "@types/jest": "^30.0.0",
     "@types/node": "^20.19.43",
