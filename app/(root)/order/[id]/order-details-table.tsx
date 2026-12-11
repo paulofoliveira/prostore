@@ -14,8 +14,9 @@ import { approvePayPalOrder, createPayPalOrder, deliverOrder, updateOrderToPaidC
 import { useToastManager } from '@/components/ui/toast';
 import { useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import StripePayment from "./stripe-payment";
 
-const OrderDetailsTable = ({ order, paypalClientId, isAdmin = false }: { order: Order, paypalClientId: string, isAdmin: boolean }) => {
+const OrderDetailsTable = ({ order, stripeClientSecret, paypalClientId, isAdmin = false }: { order: Order, stripeClientSecret: string | null; paypalClientId: string, isAdmin: boolean }) => {
 
     const {
         shippingAddress,
@@ -161,6 +162,10 @@ const OrderDetailsTable = ({ order, paypalClientId, isAdmin = false }: { order: 
                                 <PayPalButtons createOrder={handleCreatePayPalOrder} onApprove={handleApprovePayPalOrder} />
                             </PayPalScriptProvider>
                         </div>
+                    )}
+
+                    {!isPaid && paymentMethod === 'Stripe' && stripeClientSecret && (
+                        <StripePayment priceInCents={Number(order.totalPrice) * 100} orderId={order.id} clientSecret={stripeClientSecret} />
                     )}
 
                     {isAdmin && !isPaid && paymentMethod === 'CashOnDelivery' && (
