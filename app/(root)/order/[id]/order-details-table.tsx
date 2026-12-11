@@ -16,7 +16,7 @@ import { useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import StripePayment from "./stripe-payment";
 
-const OrderDetailsTable = ({ order, stripeClientSecret, paypalClientId, isAdmin = false }: { order: Order, stripeClientSecret: string | null; paypalClientId: string, isAdmin: boolean }) => {
+const OrderDetailsTable = ({ order, stripeClientSecret, paypalClientId, isAdmin = false }: { order: Omit<Order, "paymentResult">, stripeClientSecret: string | null; paypalClientId: string, isAdmin: boolean }) => {
 
     const {
         shippingAddress,
