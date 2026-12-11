@@ -8,9 +8,10 @@ import { getUserById } from "./user.actions";
 import { insertOrderItemSchema, insertOrderSchema, paymentResultSchema } from "../validators";
 import { db } from "@/src/prisma/db";
 import { paypal } from "../paypal";
-import { PaymentResult } from "@/types";
+import { PaymentResult, ShippingAddress } from "@/types";
 import { revalidatePath } from "next/cache";
 import { PAGE_SIZE } from "../constants";
+import { sendPurchaseReceipt } from "@/email";
 
 // Get order by id:
 
@@ -238,6 +239,19 @@ export async function updateOrderToPaid({ orderId, paymentResult }: { orderId: s
             });
         }
     });
+
+    const updatedOrder = await getOrderById(orderId);
+
+    if (!updatedOrder) throw new Error('Order not found');
+
+    sendPurchaseReceipt({
+        order: {
+            ...updatedOrder,
+            shippingAddress: updatedOrder.shippingAddress as ShippingAddress,
+            paymentResult: updatedOrder.paymentResult as PaymentResult,
+        },
+    });
+
 }
 
 // Get user's orders:
