@@ -4,7 +4,15 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import Stripe from "stripe";
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string);
+const getStripe = () => {
+    const apiKey = process.env.STRIPE_SECRET_KEY;
+
+    if (!apiKey) {
+        throw new Error('STRIPE_SECRET_KEY não foi configurada');
+    }
+
+    return new Stripe(apiKey);
+};
 
 const StripePaymentSuccessPage = async (props: {
     params: Promise<{ id: string; }>,
@@ -13,6 +21,7 @@ const StripePaymentSuccessPage = async (props: {
 
     const { id } = await props.params;
     const { payment_intent: paymentIntentId } = await props.searchParams;
+    const stripe = getStripe();
 
     const order = await getOrderById(id);
 
