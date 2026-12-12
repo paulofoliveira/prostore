@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Button } from './ui/button';
+import { buttonVariants } from './ui/button';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
 
@@ -61,9 +61,9 @@ const DealCountdown = () => {
                     <h3 className='text-3xl font-bold'>Deal Has Ended</h3>
                     <p>This deal is no longer available. Check out our latest promotions!</p>
                     <div className='text-center'>
-                        <Button render={<Link href='/search'></Link>}>
+                        <Link href='/search' className={buttonVariants()}>
                             View Products
-                        </Button>
+                        </Link>
                     </div>
                 </div>
                 <div className='flex justify-center'>
@@ -94,9 +94,9 @@ const DealCountdown = () => {
                     <StatBox label='Seconds' value={time.seconds} />
                 </ul>
                 <div className='text-center'>
-                    <Button render={<Link href='/search'></Link>}>
+                    <Link href='/search' className={buttonVariants()}>
                         View Products
-                    </Button>
+                    </Link>
                 </div>
             </div>
             <div className='flex justify-center'>
