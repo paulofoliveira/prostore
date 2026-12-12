@@ -3,11 +3,18 @@ import { SENDER_EMAIL, APP_NAME } from "@/lib/constants";
 import { Order } from "@/types";
 import PurchaseReceiptEmail from "./purchase-receipt";
 
-require('dotenv').config();
+const getResend = () => {
+    const apiKey = process.env.RESEND_API_KEY;
 
-const resend = new Resend(process.env.RESEND_API_KEY as string);
+    if (!apiKey) {
+        throw new Error('RESEND_API_KEY não foi configurada');
+    }
+
+    return new Resend(apiKey);
+};
 
 export const sendPurchaseReceipt = async ({ order }: { order: Order }) => {
+    const resend = getResend();
 
     await resend.emails.send({
         from: `${APP_NAME} <${SENDER_EMAIL}>`,
