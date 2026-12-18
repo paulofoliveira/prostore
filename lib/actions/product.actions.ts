@@ -10,6 +10,7 @@ import { insertProductSchema, updateProductSchema } from "../validators";
 import z from "zod";
 
 export async function getLatestProducts(): Promise<Product[]> {
+    'use cache';
     const products = await db.orm.public.Product
         .orderBy((product) => product.createdAt.desc())
         .limit(LATEST_PRODUCTS_LIMIT)
@@ -24,6 +25,7 @@ export async function getLatestProducts(): Promise<Product[]> {
 }
 
 export async function getFeaturedProducts(): Promise<Product[]> {
+    'use cache';
     const products = await db.orm.public.Product
         .where({ isFeatured: true })
         .orderBy((product) => product.createdAt.desc())
@@ -136,6 +138,7 @@ export async function getAllProducts({
 }
 
 export async function getAllCategories() {
+    'use cache';
     const products = await db.orm.public.Product.select('category').all();
     const categories = new Map<string, number>();
 
